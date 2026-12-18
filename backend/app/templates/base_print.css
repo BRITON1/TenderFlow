@@ -1,0 +1,127 @@
+@page {
+  size: A4 portrait;
+  margin: 18mm 15mm 20mm 15mm;
+  @top-right {
+    content: "Ref: " string(quote-ref);
+    font-family: 'Inter', sans-serif;
+    font-size: 8pt;
+    color: #64748b;
+  }
+  @bottom-left {
+    content: "Generated via TenderFlow • Verified B2B Procurement";
+    font-family: 'Inter', sans-serif;
+    font-size: 8pt;
+    color: #94a3b8;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', sans-serif;
+    font-size: 8pt;
+    color: #64748b;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  font-family: 'Inter', 'Liberation Sans', sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.35;
+  color: #0f172a;
+  margin: 0;
+}
+
+.quote-ref-marker { string-set: quote-ref attr(data-ref); }
+
+/* Header Grid */
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2pt solid #0f172a;
+  padding-bottom: 10pt;
+  margin-bottom: 14pt;
+}
+.brand-title { font-size: 16pt; font-weight: 700; margin: 0 0 2pt 0; }
+.meta-muted { font-size: 8.5pt; color: #475569; margin: 1pt 0; }
+.doc-badge {
+  display: inline-block;
+  padding: 3pt 8pt;
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: 3pt;
+}
+.badge-client { background: #e2e8f0; color: #0f172a; }
+.badge-internal { background: #fee2e2; color: #991b1b; border: 1pt solid #f87171; }
+
+/* Info Cards */
+.info-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 12pt;
+  margin-bottom: 14pt;
+}
+.info-box {
+  width: 49%;
+  background: #f8fafc;
+  border: 0.75pt solid #cbd5e1;
+  border-radius: 4pt;
+  padding: 8pt 10pt;
+}
+.info-box h4 {
+  margin: 0 0 4pt 0;
+  font-size: 8pt;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: 0.4pt;
+}
+
+/* Line Items Table — prevents mid-row page splits */
+table.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14pt;
+}
+table.items-table thead { display: table-header-group; }
+table.items-table tr { break-inside: avoid; page-break-inside: avoid; }
+table.items-table th {
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 8pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 6pt 6pt;
+  text-align: left;
+}
+table.items-table td {
+  padding: 6pt 6pt;
+  border-bottom: 0.5pt solid #e2e8f0;
+  vertical-align: top;
+}
+.num { text-align: right !important; white-space: nowrap; }
+.override-tag {
+  display: inline-block;
+  font-size: 7pt;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 1pt 4pt;
+  border-radius: 2pt;
+}
+.profit-positive { color: #15803d; font-weight: 600; }
+
+/* Totals Box — kept intact at page bottom */
+.summary-wrapper {
+  display: flex;
+  justify-content: space-between;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.terms-box { width: 52%; font-size: 8pt; color: #475569; }
+.totals-table { width: 44%; border-collapse: collapse; }
+.totals-table td { padding: 4pt 6pt; border-bottom: 0.5pt solid #e2e8f0; }
+.totals-table tr.grand-total td {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 10.5pt;
+  border: none;
+}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="base_print.css">
+</head>
+<body>
+  <span class="quote-ref-marker" data-ref="{{ quote.quote_ref }}-INTERNAL"></span>
+
+  <header class="doc-header">
+    <div>
+      <h1 class="brand-title">{{ quote.project_title }}</h1>
+      <p class="meta-muted">Client: <strong>{{ quote.client_name }}</strong> ({{ quote.site_county }})</p>
+      <p class="meta-muted">Applied Buffers — Wastage: <strong>{{ quote.wastage_pct }}%</strong> | Target Margin: <strong>{{ quote.margin_pct }}%</strong></p>
+    </div>
+    <div style="text-align: right;">
+      <span class="doc-badge badge-internal">Internal Procurement &amp; Margin Sheet</span>
+      <p class="meta-muted" style="margin-top: 4pt;"><strong>Quote Ref:</strong> {{ quote.quote_ref }}</p>
+      <p class="meta-muted"><strong>Prepared By:</strong> {{ engineer.full_name }}</p>
+    </div>
+  </header>
+
+  <table class="items-table">
+    <thead>
+      <tr>
+        <th style="width: 4%;">#</th>
+        <th style="width: 24%;">Item &amp; Qty</th>
+        <th style="width: 24%;">Verified Supplier &amp; Contact</th>
+        <th class="num" style="width: 12%;">Sys Rate</th>
+        <th class="num" style="width: 12%;">Your Cost</th>
+        <th class="num" style="width: 12%;">Client Rate</th>
+        <th class="num" style="width: 12%;">Net Profit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>
+          <strong>{{ item.display_name }}</strong><br>
+          <span class="meta-muted">{{ "{:,.0f}".format(item.quantity) }} {{ item.unit }}</span>
+        </td>
+        <td>
+          {% if item.supplier %}
+            <strong>{{ item.supplier.business_name }}</strong><br>
+            <span class="meta-muted">{{ item.supplier.county }} • {{ item.supplier.phone }}</span>
+          {% else %}
+            <span class="meta-muted">Custom / Unlinked Source</span>
+          {% endif %}
+        </td>
+        <td class="num">
+          {{ "{:,.2f}".format(item.system_suggested_price) if item.system_suggested_price else "—" }}
+        </td>
+        <td class="num">
+          {{ "{:,.2f}".format(item.engineer_unit_cost) }}
+          {% if item.is_price_overridden %}<br><span class="override-tag">Negotiated</span>{% endif %}
+        </td>
+        <td class="num">{{ "{:,.2f}".format(item.client_billed_unit_price) }}</td>
+        <td class="num profit-positive">+{{ "{:,.2f}".format(item.net_line_profit) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary-wrapper">
+    <div class="terms-box">
+      <strong>Procurement Action Notes:</strong>
+      <p style="margin: 4pt 0;">
+        • <strong>Override Savings:</strong> You negotiated {{ override_count }} item(s) below system benchmark, saving <strong>KES {{ "{:,.2f}".format(total_override_savings) }}</strong> in base procurement cost.<br>
+        • Contact listed verified suppliers to lock in stock immediately upon LPO receipt.
+      </p>
+    </div>
+
+    <table class="totals-table">
+      <tr>
+        <td>Raw Supplier Base Cost</td>
+        <td class="num">{{ "{:,.2f}".format(quote.base_cost_total) }}</td>
+      </tr>
+      <tr>
+        <td>Wastage Reserve ({{ quote.wastage_pct }}%)</td>
+        <td class="num">{{ "{:,.2f}".format(quote.wastage_amount) }}</td>
+      </tr>
+      <tr>
+        <td>Transport Allocation</td>
+        <td class="num">{{ "{:,.2f}".format(quote.transport_cost) }}</td>
+      </tr>
+      <tr>
+        <td><strong>Projected Net Profit ({{ quote.effective_margin_pct }}%)</strong></td>
+        <td class="num profit-positive"><strong>+{{ "{:,.2f}".format(quote.projected_net_profit) }}</strong></td>
+      </tr>
+      <tr class="grand-total">
+        <td>CLIENT QUOTE (EX-VAT)</td>
+        <td class="num">{{ "{:,.2f}".format(quote.client_grand_total - quote.tax_amount) }}</td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

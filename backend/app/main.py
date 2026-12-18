@@ -14,6 +14,9 @@ app.add_middleware(
 )
 
 app.include_router(catalog_router)
+from app.api.quotations import router as quotations_router
+# ... below app.include_router(catalog_router):
+app.include_router(quotations_router)
 
 
 @app.get("/health")

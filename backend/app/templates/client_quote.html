@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="base_print.css">
+</head>
+<body>
+  <span class="quote-ref-marker" data-ref="{{ quote.quote_ref }}"></span>
+
+  <header class="doc-header">
+    <div>
+      <h1 class="brand-title">{{ engineer.company_name }}</h1>
+      <p class="meta-muted">KRA PIN: <strong>{{ engineer.kra_pin }}</strong> | Reg: {{ engineer.nca_or_practicing_no }}</p>
+      <p class="meta-muted">{{ engineer.phone }} • {{ engineer.email }}</p>
+    </div>
+    <div style="text-align: right;">
+      <span class="doc-badge badge-client">Official Quotation</span>
+      <p class="meta-muted" style="margin-top: 4pt;"><strong>Ref:</strong> {{ quote.quote_ref }}</p>
+      <p class="meta-muted"><strong>Date:</strong> {{ quote.created_at.strftime('%d %b %Y') }}</p>
+      <p class="meta-muted"><strong>Valid Until:</strong> {{ quote.valid_until.strftime('%d %b %Y') }}</p>
+    </div>
+  </header>
+
+  <section class="info-grid">
+    <div class="info-box">
+      <h4>Prepared For (Client)</h4>
+      <strong>{{ quote.client_name }}</strong>
+      {% if quote.client_kra_pin %}<p class="meta-muted">Client KRA PIN: {{ quote.client_kra_pin }}</p>{% endif %}
+      <p class="meta-muted">Site Location: {{ quote.site_county }}</p>
+    </div>
+    <div class="info-box">
+      <h4>Project Scope</h4>
+      <strong>{{ quote.project_title }}</strong>
+      <p class="meta-muted">Category: {{ quote.category_name }}</p>
+      <p class="meta-muted">Currency: Kenya Shillings (KES)</p>
+    </div>
+  </section>
+
+  <table class="items-table">
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 47%;">Item Description</th>
+        <th style="width: 10%;">Unit</th>
+        <th class="num" style="width: 10%;">Qty</th>
+        <th class="num" style="width: 14%;">Unit Rate</th>
+        <th class="num" style="width: 14%;">Amount (KES)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item.display_name }}</td>
+        <td>{{ item.unit }}</td>
+        <td class="num">{{ "{:,.2f}".format(item.quantity) }}</td>
+        <td class="num">{{ "{:,.2f}".format(item.client_billed_unit_price) }}</td>
+        <td class="num">{{ "{:,.2f}".format(item.client_line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary-wrapper">
+    <div class="terms-box">
+      <strong>Terms &amp; Conditions:</strong>
+      <ol style="padding-left: 12pt; margin: 4pt 0;">
+        <li>Prices quoted are valid for 14 days from the issue date.</li>
+        <li>Official KRA eTIMS tax invoice will be issued upon delivery/milestone completion.</li>
+        <li>50% mobilization deposit required upon LPO / contract award.</li>
+      </ol>
+    </div>
+
+    <table class="totals-table">
+      <tr>
+        <td>Materials &amp; Supply Subtotal</td>
+        <td class="num">{{ "{:,.2f}".format(quote.client_subtotal) }}</td>
+      </tr>
+      {% if quote.transport_cost > 0 %}
+      <tr>
+        <td>Site Delivery &amp; Logistics</td>
+        <td class="num">{{ "{:,.2f}".format(quote.transport_cost) }}</td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td>VAT ({{ "{:.0f}".format(quote.tax_pct) }}%)</td>
+        <td class="num">{{ "{:,.2f}".format(quote.tax_amount) }}</td>
+      </tr>
+      <tr class="grand-total">
+        <td>GRAND TOTAL (KES)</td>
+        <td class="num">{{ "{:,.2f}".format(quote.client_grand_total) }}</td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>
