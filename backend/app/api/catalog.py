@@ -1,9 +1,11 @@
 import json
 from typing import Optional
 from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.database import get_db, redis_client
 
 router = APIRouter(prefix="/api/catalog", tags=["Catalog & AI Suggestions"])
@@ -11,7 +13,11 @@ router = APIRouter(prefix="/api/catalog", tags=["Catalog & AI Suggestions"])
 
 @router.get("/autocomplete")
 async def autocomplete_items(
-    q: str = Query(..., min_length=1, description="As-you-type search query (e.g., 'cem' or 'mouse')"),
+    q: str = Query(
+        ...,
+        min_length=1,
+        description="As-you-type search query (e.g., 'cem' or 'mouse')",
+    ),
     category_id: Optional[int] = Query(None, description="Optional category filter"),
     db: AsyncSession = Depends(get_db),
 ):
@@ -51,17 +57,24 @@ async def autocomplete_items(
             ORDER BY s.trust_score DESC, sl.unit_price ASC
             LIMIT 1
         ) best_sup ON TRUE
-        WHERE (
+             WHERE (
             ci.canonical_name ILIKE :pattern
             OR ci.search_aliases ILIKE :pattern
             OR similarity(ci.canonical_name, :raw_q) > 0.2
         )
-        AND (:cat_id IS NULL OR ci.category_id = :cat_id)
+        AND (CAST(:cat_id AS INTEGER) IS NULL OR ci.category_id = CAST(:cat_id AS INTEGER))
         ORDER BY similarity(ci.canonical_name, :raw_q) DESC, ci.canonical_name ASC
         LIMIT 10;
     """)
 
-    result = await db.execute(sql, {"pattern": f"%{q.strip()}%", "raw_q": q.strip(), "cat_id": category_id})
+    result = await db.execute(
+        sql,
+        {
+            "pattern": f"%{q.strip()}%",
+            "raw_q": q.strip(),
+            "cat_id": category_id,
+        },
+    )
     rows = [dict(row._mapping) for row in result]
 
     # Convert Decimal fields to float for JSON serialization
@@ -83,7 +96,11 @@ async def autocomplete_items(
 @router.get("/{item_id}/suggestions")
 async def get_co_occurring_items(
     item_id: UUID,
-    quantity: float = Query(1.0, gt=0, description="Quantity entered by engineer (e.g., 2000)"),
+    quantity: float = Query(
+        1.0,
+        gt=0,
+        description="Quantity entered by engineer (e.g., 2000)",
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     sql = text("""
@@ -118,4 +135,8 @@ async def get_co_occurring_items(
         d["autofill_unit_price"] = float(d["autofill_unit_price"])
         suggestions.append(d)
 
-    return {"trigger_item_id": str(item_id), "base_quantity": quantity, "suggestions": suggestions}
+    return {
+        "trigger_item_id": str(item_id),
+        "base_quantity": quantity,
+        "suggestions": suggestions,
+    }
